@@ -1,10 +1,15 @@
-Welcome to the Achieve wiki!
+###Welcome to the Achieve wiki!
 
-Description
+##Description
 
 Achieve is a lightweight, and unobtrusive Achievement System for games and applications written in .NET, mono or monogame.
 
-Usage
+##Dependencies
+
+Achieve depends on MQLight as a message queue system. MQLight is also designed for games, but if it doesn't suit your fancy, feel free to use something else.
+
+
+##Usage
 
 Examples are worth a thousand words, so here is the example taken verbatim from the Demo project:
 
