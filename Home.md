@@ -9,164 +9,135 @@ Usage
 Examples are worth a thousand words, so here is the example taken verbatim from the Demo project:
 
 
-         using MQLight;
-        using System;
-        using System.Collections.Generic;
-        using System.Linq;
+    using Achieve;
+    using MQLight;
+    using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
 
-        namespace Achieve
+    namespace Demo
+    {
+        internal class Program
         {
-            public class Achiever
+            // the message sent by the playboard when the user gains points.
+            private const long POINT_GAIN = 100;
+
+            // unique achievement ids
+            private const string ACHIEVEMENT_ID_REACH10POINTS = "{a unique id}";
+
+            private const string ACHIEVEMENT_ID_WELCOME = "{another unique id}";
+
+            private static void ConfigureAchievements()
             {
-                /// <summary>
-                /// Achiever subscribes to this message queue...
-                /// </summary>
-                public const long MESSAGE_QUEUE_ID = 1381488; // hopefullly this message isn't in use! ;)
-        
-                /// <summary>
-                /// Queue of unprocessed messages.
-                /// </summary>
-        
-                private List<Message> messages;
+                // setup some achievements ...
 
-                private static Achiever _instance;
+                // trigger on POINT_GAIN message
+                Achiever.Instance.Insert(ACHIEVEMENT_ID_REACH10POINTS, "Reach 10 points",
+                    AchievementProcessors.ProcessAchievmentReach10Points, POINT_GAIN);
 
-                /// <summary>
-                /// private constructor, since Achiever should be single instance.
-                /// </summary>
-                private Achiever()
+                // trigger on ANY message
+                Achiever.Instance.Insert(ACHIEVEMENT_ID_WELCOME, "Welcome Message",
+                    AchievementProcessors.ProcessWelcome, null);
+
+                // ... load achievement state ...
+                // See Main for example state loading/saving.
+            }
+
+            private static void PrintAchievementList()
+            {
+                foreach (var A in Achiever.Instance.Achievements)
                 {
-                    messages = new List<Message>();
-                    _achievements = new List<Achievement>();
-                    MQ.Default.Subscribe(SubscriptionType.DESTINATION, MESSAGE_QUEUE_ID, OnMessage);
+                    Console.WriteLine(A.Description + ", Completed " + A.Info.Completed +
+                        ", SeenByUser " + A.Info.SeenByUser);
                 }
+                Console.WriteLine();
+            }
 
+            private static void Main(string[] args)
+            {
+                ConfigureAchievements();
+                Console.WriteLine("Achievements before ...");
+                PrintAchievementList();
+                // user is playing the level ...
+                // 20 Game Updates
 
-                /// <summary>
-                /// The single instance
-                /// </summary>
-                public static Achiever Instance
+                for (int i = 0; i < 20; i++)
                 {
-                    get
-                    {
-                        if (_instance == null)
-                        {
-                            _instance = new Achiever();
-                        }
-                        return _instance;
-                    }
+                    //Console.WriteLine("Iter: " + i);
+
+                    // Update message queue EACH cycle to feed subscribers
+                    MQ.Default.Update();
+
+                    // .... process user io  ...
+
+                    // user scored 2 points !, so tell the Achievement system ...
+                    MQ.Default.Enqueue(0, Achiever.MESSAGE_QUEUE_ID, POINT_GAIN, (long)2);
                 }
+                Console.WriteLine("User notifications:");
+                // user completed the level
+                // update Achiever so that it processes all Achievements ...
+                Achiever.Instance.Update();
+                // otherwise , if the user failed, we 'might' want to get
+                // rid of all the progress ...
+                /// Achiever.Instance.PurgeUnprocessed();
+                Console.WriteLine();
+                Console.WriteLine("Achievements after ...");
+                PrintAchievementList();
 
-                /// <summary>
-                /// Available achievements
-                /// </summary>
-                private List<Achievement> _achievements
-                {
-                    get;
-                    set;
-                }
+                // Example load/save Achievement state ...
+                // do not save achievements while the user is actively playing.
 
-                public IEnumerable<Achievement> Achievements
-                {
-                    get
-                    {
-                        return _achievements;
-                    }
-                }
-                /// <summary>
-                /// Serialization Helper
-                /// </summary>
-                /// <returns></returns>
-                public IEnumerable<AchievementSerializationInformation> GetState()
-                {
-                    foreach (var x in _achievements)
-                        yield return x.Info;
-                    yield break;
-                }
+                var state = Achiever.Instance.GetState().ToList();
 
-                /// <summary>
-                /// Insert  achievements. Must have unique ID.
-                /// </summary>
-                /// <param name="A"></param>
-                /// <returns></returns>
-                public bool Insert(Achievement A)
-                {
-                    if (_achievements == null)
-                        _achievements = new List<Achievement>();
-                    var existing = from x in _achievements where x.Info.UniqueID == A.Info.UniqueID select x;
-                    if (existing == null || existing.Count() == 0)
-                    {
-                        _achievements.Add(A);
-                        return true;
-                    }
-                    return false;
-                }
+                // using NewtonSoft JSON.NET as an example ...
+                string SER = JsonConvert.SerializeObject(state);
 
-                public bool Insert(string UniqueID, string description, Action<Achievement, long, object> processor, params long[] included_types)
-                {
-                    return Insert(new Achievement(UniqueID, description, processor, included_types));
-                }
+                // load state from JSON string as an example ...
+                var loaded = JsonConvert.DeserializeObject<List<AchievementSerializationInformation>>(SER);
 
-                /// <summary>
-                /// Serialization Helper
-                /// </summary>
-                /// <param name="state"></param>
-                public void LoadState(IEnumerable<AchievementSerializationInformation> state)
-                {
-                    foreach (var S in state)
-                    {
-                        var match = (from x in _achievements where x.Info.UniqueID == S.UniqueID select x).FirstOrDefault();
-                        if (match != null)
-                        {
-                            match.Info.Completed = S.Completed;
-                            match.Info.Status = S.Status;
-                        }
-                    }
-                }
+                // Load achievement system.
+                Achiever.Instance.LoadState(loaded);
 
-                /// <summary>
-                /// Purge the holding area when the user cancels, fails the level, or quits prematurely.
-                /// </summary>
-                public void PurgeUnprocessed()
-                {
-                    messages.Clear();
-                }
+                Console.ReadLine();
+            }
+        }
 
-                /// <summary>
-                /// Update pumps all messages in the holding area to appropriate achievements.
-                /// </summary>
-                public void Update()
-                {
-                    while (messages.Count > 0)
-                    {
-                        var M = messages[0];
-                        messages.RemoveAt(0);
-                        if (_achievements != null)
-                        {
-                            foreach (var A in _achievements)
-                            {
-                                if (!A.Info.Completed)
-                                {
-                                    if (A.IncludedTypes == null || A.IncludedTypes.Contains(M.type))
-                                    {
-                                        A.OnProcessAchievment(A, M.type, M.message);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+        /// <summary>
+        /// Group Achievement processing in a single place.
+        /// Could be a 'partial' class for convenience.
+        /// </summary>
+        public partial class AchievementProcessors
+        {
+            public static void ProcessWelcome(Achievement a, long t, object o)
+            {
+                a.Info.Completed = true;
+                Console.WriteLine("Thank you for installing! You earned 50 gems!");
+                // true in this case, but sometimes the user would have to
+                // actually click on the achievement from a list.
+                a.Info.SeenByUser = true;
+            }
 
-                /// <summary>
-                /// Subscriber to Message Queue. Simply adds messages in holding area. (FAST)
-                /// </summary>
-                /// <param name="m"></param>
-                /// <returns></returns>
-                private bool OnMessage(Message m)
-                {
-                    messages.Add(m);
+            public static void ProcessAchievmentReach10Points(Achievement a, long t, object o)
+            {
+                // set the count to 0 if not initialized.
+                if (a.Info.Status == null)
+                    a.Info.Status = (long)0;
 
-                    return true; // purge from queue
+                long? cur = (long?)a.Info.Status;
+                long? newval = (long?)o;
+
+                if (newval != null)
+                    cur += newval;
+
+                a.Info.Status = cur;
+
+                if (cur >= 10)
+                {
+                    a.Info.Completed = true;
+                    Console.WriteLine("Congrats!!!! You have reached 10 points!");
+                    a.Info.SeenByUser = true;
                 }
             }
         }
+    }
