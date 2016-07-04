@@ -4,12 +4,28 @@
 
 Achieve is a lightweight, and unobtrusive Achievement System for games and applications written in .NET, mono or monogame.
 
+##Motivation
+
+Achievements in games are a fact of life. Starting up a new game project and omitting the achievement system until the last minute may introduce bugs. Unfortunately most achievements won't be determined until the game is well under development.  
+
+Achieve was designed for me, so I'll use the word "I" in the next section. What I needed for my games was an Achievement System that I could use without even defining all the achievements before hand. What was desired was a way to issue message somewhere that a 'jump' occured, or the player died, or the player won a match, etc. I didn't know what was going to happen with all these events, or even if they were going to be used at all.
+
+Although designed for my own purpose, I'm told that Achieve could be very useful to others. 
+
+Achieve is designed to integrate into the development cycle at any point, but is very simple to use even in early prototypes.
+
+
+
 ##Dependencies
 
 Achieve depends on MQLight as a message queue system. MQLight is also designed for games, but if it doesn't suit your fancy, feel free to use something else.
 
-
 ##Usage
+
+Please see the example for usage details. I'll write an API document if there is need.
+
+##Example
+
 
 Examples are worth a thousand words, so here is the example taken verbatim from the Demo project:
 
