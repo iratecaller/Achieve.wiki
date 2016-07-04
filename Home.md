@@ -8,17 +8,21 @@ Achieve is a lightweight, and unobtrusive Achievement System for games and appli
 
 Achievements in games are a fact of life. Starting up a new game project and omitting the achievement system until the last minute may introduce bugs. Unfortunately most achievements won't be determined until the game is well under development.  
 
-Achieve was designed for me, so I'll use the word "I" in the next section. What I needed for my games was an Achievement System that I could use without even defining all the achievements before hand. What was desired was a way to issue message somewhere that a 'jump' occured, or the player died, or the player won a match, etc. I didn't know what was going to happen with all these events, or even if they were going to be used at all.
+Achieve was designed for me, so I'll use the word "I" in the next section. What I needed for my games was an Achievement System that I could use without even defining all the achievements beforehand. What was desired was a way to issue messages "somewhere" that a 'jump' occurred, or the player died, or the player won a match, etc. I didn't know what was going to happen with all these events, or even if they were going to be used at all. I want the individual achievements to figure out what is needed.
+
+One design criteria is that individual achievements must be able to filter the types of events they process. (See example below)
 
 Although designed for my own purpose, I'm told that Achieve could be very useful to others. 
 
 Achieve is designed to integrate into the development cycle at any point, but is very simple to use even in early prototypes.
 
+##License
 
+MIT. Use Achieve for whatever you want!
 
 ##Dependencies
 
-Achieve depends on MQLight as a message queue system. MQLight is also designed for games, but if it doesn't suit your fancy, feel free to use something else.
+Achieve depends on MQLight as a message queue system. MQLight is also designed for games, but if it doesn't suit your fancy, feel free to use something else. (You will have to modify some code, but Achieve is very very short.)
 
 ##Usage
 
