@@ -30,6 +30,22 @@ Achieve is designed for used locally and does not include anti-tampering feature
 
 Achieve depends on MQLight as a message queue system. MQLight is also designed for games, but if it doesn't suit your fancy, feel free to use something else. (You will have to modify some code, but Achieve is very very short.)
 
+##Installation
+
+### Installation - Super Easy
+
+Install the nuget package "Achieve" from within Visual Studio. 
+
+### Installation - Really Easy
+
+Alternatively, use the Nuget package manager console:
+
+     > Install-Package Achieve
+
+### Installation - Easy
+
+Get the code and build it!
+
 ##Usage
 
 Please see the example for usage details. I'll write an API document if there is need.
