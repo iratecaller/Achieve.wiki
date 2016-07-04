@@ -20,6 +20,10 @@ Achieve is designed to integrate into the development cycle at any point, but is
 
 MIT. Use Achieve for whatever you want!
 
+##Limitations
+
+Achieve is designed for used locally and does not include anti-tampering features for online multi-player games. All anti-tampering and cryptographic operations on state data is in YOUR hands.  
+
 ##Dependencies
 
 Achieve depends on MQLight as a message queue system. MQLight is also designed for games, but if it doesn't suit your fancy, feel free to use something else. (You will have to modify some code, but Achieve is very very short.)
