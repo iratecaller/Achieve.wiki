@@ -18,7 +18,9 @@ Achieve is designed to integrate into the development cycle at any point, but is
 
 ##License
 
-MIT. Use Achieve for whatever you want!
+MIT. Use Achieve for whatever you want! 
+
+I make no guarantees as to the fitness of this product however. Use at your own risk.
 
 ##Limitations
 
