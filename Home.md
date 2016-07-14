@@ -121,6 +121,7 @@ Examples are worth a thousand words, so here is the example taken verbatim from 
                     // user scored 2 points !, so tell the Achievement system ...
                     MQ.Default.Enqueue(0, Achiever.MESSAGE_QUEUE_ID, POINT_GAIN, (long)2);
                 }
+                MQ.Default.Update(); // Take care of remaining messages.
                 Console.WriteLine("User notifications:");
                 // user completed the level
                 // update Achiever so that it processes all Achievements ...
